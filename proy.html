@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMEGA HYBRID - Ingeniería de Precisión</title>
+    
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --panel: rgba(15, 20, 25, 0.95);
+            --neon-cyan: #00f3ff;
+            --neon-green: #00ff66;
+            --neon-gold: #ffd700;
+            --neon-purple: #bc13fe;
+            --text-main: #e0e0e0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: #444 #111; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Roboto Mono', monospace;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        #particles-js {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 40px; border-bottom: 2px solid var(--neon-cyan);
+            background: rgba(0,0,0,0.95); position: sticky; top: 0; z-index: 1000;
+        }
+        h1 { font-family: 'Orbitron'; font-size: 1.5rem; text-shadow: 0 0 10px var(--neon-cyan); margin: 0; }
+        h1 span { color: var(--neon-purple); font-size: 0.7em; }
+
+        nav { display: flex; gap: 5px; }
+        nav button {
+            background: transparent; border: 1px solid #333; color: #888;
+            padding: 10px 15px; font-family: 'Orbitron'; cursor: pointer;
+            transition: 0.3s; text-transform: uppercase; font-size: 0.8rem;
+        }
+        nav button:hover, nav button.active {
+            color: white; border-color: white; background: rgba(255,255,255,0.1);
+        }
+        nav button:nth-child(1).active { border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: 0 0 15px rgba(0,243,255,0.2); }
+        nav button:nth-child(2).active { border-color: var(--neon-green); color: var(--neon-green); box-shadow: 0 0 15px rgba(0,255,102,0.2); }
+        nav button:nth-child(3).active { border-color: var(--neon-gold); color: var(--neon-gold); box-shadow: 0 0 15px rgba(255,215,0,0.2); }
+
+        main { max-width: 1800px; margin: 20px auto; padding: 0 20px; }
+        .tab-content { display: none; animation: fadeIn 0.5s ease-out; }
+        .tab-content.active { display: grid; grid-template-columns: 30% 70%; gap: 20px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .panel {
+            background: var(--panel); border: 1px solid #333; padding: 20px;
+            border-radius: 4px; display: flex; flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .panel-full { height: 100%; }
+
+        h2 {
+            font-family: 'Orbitron'; font-size: 1.1rem; border-bottom: 1px solid #444;
+            padding-bottom: 10px; margin-top: 0; margin-bottom: 15px; color: white;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .context-box {
+            background: rgba(255,255,255,0.03); padding: 12px; margin-bottom: 15px;
+            border-left: 3px solid #555; font-size: 0.75rem; color: #ccc; line-height: 1.6;
+        }
+        .context-box strong { display: block; margin-bottom: 8px; color: white; font-family: 'Orbitron'; }
+        .formula-box {
+            background: #0a0a0a; padding: 8px; margin: 8px 0;
+            border-left: 2px solid var(--neon-cyan); font-family: monospace;
+            font-size: 0.85rem; color: #aaa;
+        }
+
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        label { display: block; font-size: 0.7rem; color: #aaa; margin-bottom: 3px; font-weight: bold; }
+        input, textarea {
+            width: 100%; background: #0a0a0a; border: 1px solid #333; color: white;
+            padding: 8px; font-family: 'Roboto Mono'; font-size: 0.9rem;
+        }
+        input:focus { outline: none; border-color: #888; }
+
+        .btn-action {
+            width: 100%; padding: 12px; background: #111; border: 1px solid;
+            color: white; font-family: 'Orbitron'; font-weight: bold; cursor: pointer;
+            transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-action:hover { box-shadow: 0 0 15px currentColor; background: rgba(255,255,255,0.1); }
+
+        .dashboard-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px;
+        }
+        .dash-card {
+            background: rgba(255,255,255,0.03); padding: 10px; border: 1px solid #333; text-align: center;
+        }
+        .dash-card .label { font-size: 0.7rem; color: #888; display: block; margin-bottom: 5px; }
+        .dash-card .value { font-size: 1.2rem; font-family: 'Orbitron'; font-weight: bold; color: white; }
+        
+        #error .dash-card .value { color: var(--neon-cyan); }
+        #sor .dash-card .value { color: var(--neon-green); }
+        #roots .dash-card .value { color: var(--neon-gold); }
+
+        .viz-wrapper {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; height: 350px; margin-bottom: 15px;
+        }
+        .viz-box {
+            background: #000; border: 1px solid #333; position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        canvas { width: 100%; height: 100%; }
+
+        .table-area { height: 250px; overflow-y: auto; border: 1px solid #333; background: rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.75rem; text-align: center; }
+        th { position: sticky; top: 0; background: #151515; color: white; padding: 8px; border-bottom: 2px solid #333; }
+        td { border-bottom: 1px solid #222; padding: 5px; color: #aaa; }
+        tr:hover td { color: white; background: rgba(255,255,255,0.05); }
+
+        .winner-card {
+            grid-column: 1 / -1; padding: 10px; background: rgba(188, 19, 254, 0.1);
+            border: 1px solid var(--neon-purple); color: var(--neon-purple);
+            text-align: center; font-family: 'Orbitron'; font-weight: bold; font-size: 1.1rem;
+        }
+
+        .sub-nav { display: flex; margin-bottom: 5px; }
+        .sub-nav button {
+            flex: 1; padding: 5px; background: #111; border: 1px solid #333;
+            color: #666; cursor: pointer; font-size: 0.8rem;
+        }
+        .sub-nav button.active { background: #222; color: var(--neon-gold); border-bottom: 2px solid var(--neon-gold); }
+
+        .process-step {
+            background: rgba(0,243,255,0.05); border-left: 3px solid var(--neon-cyan);
+            padding: 10px; margin: 8px 0; font-size: 0.8rem;
+        }
+        .process-step .step-title {
+            color: var(--neon-cyan); font-weight: bold; margin-bottom: 5px;
+        }
+
+        .explosion-text {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-family: 'Orbitron'; font-weight: bold; color: #ffd700;
+            text-shadow: 0 0 20px #ff0055, 0 0 40px #ffd700;
+            font-size: 2rem; text-align: center; z-index: 100;
+            animation: explosion 0.5s ease-out;
+        }
+        @keyframes explosion {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 1200px) { 
+            .tab-content.active { grid-template-columns: 1fr; } 
+            .viz-wrapper { grid-template-columns: 1fr; height: auto; } 
+            .viz-box { height: 300px; } 
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-js"></canvas>
+
+    <header>
+        <h1>PROYECTO <span>// FINAL</span></h1>
+        <nav>
+            <button class="active" onclick="switchTab('error')">1. Propagación del Error</button>
+            <button onclick="switchTab('sor')">2. Método SOR</button>
+            <button onclick="switchTab('roots')">3. Raíces de Ecuaciones</button>
+        </nav>
+    </header>
+
+    <main>
+
+        <div id="error" class="tab-content active">
+            <div class="panel panel-full">
+                <h2 style="color:var(--neon-cyan)">DATOS DE SENSORES</h2>
+                
+                <div class="context-box" style="border-color:var(--neon-cyan)">
+                    <strong>🔌 Aplicación: Sistema Eléctrico Industrial</strong>
+                    <p>En una planta eléctrica, necesitamos calcular la <b>Potencia (P = V × I)</b> consumida por una máquina. 
+                    Los sensores tienen un margen de error que se propaga al resultado final.</p>
+                    
+                    <div class="formula-box">
+                        <b>Fórmula Principal:</b> P = V × I<br>
+                        <b>Error Absoluto:</b> ΔP = |∂P/∂V| × ΔV + |∂P/∂I| × ΔI<br>
+                        <b>Simplificado:</b> ΔP = |I| × ΔV + |V| × ΔI
+                    </div>
+                    
+                    <p><b>Ejemplo:</b> Si V = 220V ± 2.5V e I = 5.5A ± 0.15A, entonces:</p>
+                    <div class="formula-box">
+                        P = 220 × 5.5 = 1210 W<br>
+                        ΔP = |5.5| × 2.5 + |220| × 0.15 = 13.75 + 33 = 46.75 W<br>
+                        Resultado: P = 1210 ± 46.75 W
+                    </div>
+                </div>
+
+                <div class="input-grid">
+                    <div><label>Voltaje Nominal (V)</label><input type="number" id="v_val" value="220"></div>
+                    <div><label>Error Voltaje (±)</label><input type="number" id="v_err" value="2.5"></div>
+                    <div><label>Corriente Nominal (I)</label><input type="number" id="i_val" value="5.5"></div>
+                    <div><label>Error Corriente (±)</label><input type="number" id="i_err" value="0.15"></div>
+                </div>
+                <button class="btn-action" style="color:var(--neon-cyan); border-color:var(--neon-cyan)" onclick="calcError()">ANALIZAR SEÑAL</button>
+            </div>
+
+            <div class="panel panel-full">
+                <h2 style="color:var(--neon-cyan)">DIAGNÓSTICO DE RESULTADOS</h2>
+                
+                <div class="dashboard-grid">
+                    <div class="dash-card">
+                        <span class="label">POTENCIA (P)</span>
+                        <span class="value" id="res_p">0.00 W</span>
+                    </div>
+                    <div class="dash-card" style="border-color:var(--neon-cyan)">
+                        <span class="label">ERROR ABSOLUTO (±)</span>
+                        <span class="value" id="res_abs">0.00 W</span>
+                    </div>
+                    <div class="dash-card">
+                        <span class="label">ERROR RELATIVO</span>
+                        <span class="value" id="res_rel">0.0000</span>
+                    </div>
+                    <div class="dash-card">
+                        <span class="label">ERROR PORCENTUAL</span>
+                        <span class="value" id="res_perc">0.00 %</span>
+                    </div>
+                </div>
+
+                <div id="error-process" style="margin-bottom: 15px;"></div>
+
+                <div class="viz-wrapper">
+                    <div class="viz-box" id="plot-error"></div>
+                    
+                    <div class="viz-box">
+                        <div style="position:absolute; top:10px; left:10px; font-size:0.7rem; color:var(--neon-cyan);">OSCILLOSCOPE // SIGNAL_NOISE</div>
+                        <canvas id="oscillo-canvas"></canvas>
+                        <button onclick="startOscillo()" style="position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,0.7); color:white; border:1px solid #444; padding:5px; cursor:pointer;">RE-SCAN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="sor" class="tab-content">
+            <div class="panel panel-full">
+                <h2 style="color:var(--neon-green)">CONTROL TÉRMICO (Ax=b)</h2>
+                
+                <div class="context-box" style="border-color:var(--neon-green)">
+                    <strong>🖥️ Aplicación: Rack de Servidores - Data Center</strong>
+                    <p>Tres servidores intercambian calor entre sí. Modelamos el sistema con ecuaciones lineales.</p>
+                    
+                    <div class="formula-box">
+                        <b>Sistema:</b><br>
+                        4T₁ - T₂ = 100 (Servidor 1 genera calor)<br>
+                        -T₁ + 4T₂ - T₃ = 200 (Servidor 2 recibe más carga)<br>
+                        -T₂ + 4T₃ = 100 (Servidor 3)
+                    </div>
+                    
+                    <p><b>Método SOR (Successive Over-Relaxation):</b></p>
+                    <div class="formula-box">
+                        x<sub>i</sub><sup>(k+1)</sup> = (1-ω)x<sub>i</sub><sup>(k)</sup> + (ω/a<sub>ii</sub>)[b<sub>i</sub> - Σ a<sub>ij</sub>x<sub>j</sub>]<br>
+                        <b>ω:</b> Factor de relajación (1 < ω < 2 acelera convergencia)
+                    </div>
+                    
+                    <p>Comparamos contra <b>Gradiente Conjugado</b>, que minimiza el residuo en cada paso.</p>
+                </div>
+
+                <div style="margin-bottom:10px"><label>MATRIZ A (3x3)</label><textarea id="sor_A" rows="3">4,-1,0&#10;-1,4,-1&#10;0,-1,4</textarea></div>
+                <div style="margin-bottom:10px"><label>VECTOR b (Calor)</label><textarea id="sor_b" rows="1">100,200,100</textarea></div>
+                
+                <div class="input-grid">
+                    <div><label>Relajación (ω)</label><input type="number" id="sor_w" value="1.25" step="0.05"></div>
+                    <div><label>Tolerancia</label><input type="number" id="sor_tol" value="0.0001"></div>
+                </div>
+                <button class="btn-action" style="color:var(--neon-green); border-color:var(--neon-green)" onclick="calcSOR()">COMPARAR MÉTODOS</button>
+            </div>
+
+            <div class="panel panel-full">
+                <h2 style="color:var(--neon-green)">COMPARATIVA DE RENDIMIENTO</h2>
+
+                <div class="dashboard-grid">
+                    <div class="winner-card" id="sor-winner" style="display:none;">---</div>
+                    <div class="dash-card"><span class="label">TEMP SERVIDOR 1</span><span class="value" id="t1">0°</span></div>
+                    <div class="dash-card"><span class="label">TEMP SERVIDOR 2</span><span class="value" id="t2">0°</span></div>
+                    <div class="dash-card"><span class="label">TEMP SERVIDOR 3</span><span class="value" id="t3">0°</span></div>
+                    <div class="dash-card"><span class="label">ITERACIONES SOR</span><span class="value" id="it_sor">0</span></div>
+                </div>
+
+                <div class="viz-wrapper" style="height: 250px;">
+                    <div class="viz-box" id="plot-sor" style="width:100%;"></div>
+                    <div class="viz-box">
+                        <div style="position:absolute; top:5px; left:5px; color:#666; font-size:0.7rem;">THERMAL DYNAMICS SIM</div>
+                        <canvas id="thermal-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div>
+                        <div style="color:var(--neon-green); font-size:0.8rem; margin-bottom:5px;">TABLA SOR</div>
+                        <div class="table-area"><table id="tab-sor"><thead><tr><th>k</th><th>x1</th><th>x2</th><th>x3</th></tr></thead><tbody></tbody></table></div>
+                    </div>
+                    <div>
+                        <div style="color:var(--neon-cyan); font-size:0.8rem; margin-bottom:5px;">TABLA GRADIENTE</div>
+                        <div class="table-area"><table id="tab-gc"><thead><tr><th>k</th><th>x1</th><th>x2</th><th>x3</th></tr></thead><tbody></tbody></table></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="roots" class="tab-content">
+            <div class="panel panel-full">
+                <h2 style="color:var(--neon-gold)">BALÍSTICA (f(t)=0)</h2>
+                
+                <div class="context-box" style="border-color:var(--neon-gold)">
+                    <strong>🚀 Aplicación: Sistema Anti-Misil</strong>
+                    <p>Calculamos el tiempo exacto en que un proyectil alcanza el suelo.</p>
+                    
+                    <div class="formula-box">
+                        <b>Ecuación de movimiento:</b><br>
+                        h(t) = h₀ + v₀t - ½gt²<br>
+                        <b>Donde:</b> h₀ = altura inicial, v₀ = velocidad inicial, g = 9.81 m/s²<br>
+                        <b>Objetivo:</b> Resolver h(t) = 0
+                    </div>
+                    
+                    <p><b>Tres métodos de búsqueda de raíces:</b></p>
+                    <div class="formula-box">
+                        <b>1. Bisección:</b> x<sub>r</sub> = (x<sub>l</sub> + x<sub>u</sub>) / 2<br>
+                        <b>2. Newton-Raphson:</b> x<sub>i+1</sub> = x<sub>i</sub> - f(x<sub>i</sub>)/f'(x<sub>i</sub>)<br>
+                        <b>3. Secante:</b> x<sub>i+1</sub> = x<sub>i</sub> - f(x<sub>i</sub>)(x<sub>i-1</sub> - x<sub>i</sub>)/(f(x<sub>i-1</sub>) - f(x<sub>i</sub>))
+                    </div>
+                </div>
+
+                <div class="input-grid">
+                    <div><label>Altura (m)</label><input type="number" id="r_h0" value="150"></div>
+                    <div><label>Velocidad (m/s)</label><input type="number" id="r_v0" value="40"></div>
+                    <div><label>Lim Inf (Xl)</label><input type="number" id="r_xl" value="0"></div>
+                    <div><label>Lim Sup (Xu)</label><input type="number" id="r_xu" value="20"></div>
+                </div>
+                <div style="margin-bottom:10px"><label>Tolerancia (%)</label><input type="number" id="r_tol" value="0.001"></div>
+                
+                <button class="btn-action" style="color:var(--neon-gold); border-color:var(--neon-gold)" onclick="calcRoots()">INICIAR CARRERA ALGORÍTMICA</button>
+            </div>
+
+            <div class="panel panel-full">
+                <h2 style="color:var(--neon-gold)">ANÁLISIS DE CONVERGENCIA</h2>
+                
+                <div class="winner-card" id="root-winner" style="display:none; margin-bottom:15px; border-color:var(--neon-gold); color:var(--neon-gold); background:rgba(255,215,0,0.1);">
+                    🏆 GANADOR: ---
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dash-card"><span class="label">TIEMPO IMPACTO</span><span class="value" id="root_val">0.00s</span></div>
+                    <div class="dash-card"><span class="label">ITER BISECCIÓN</span><span class="value" id="it_bis" style="color:#00f3ff">0</span></div>
+                    <div class="dash-card"><span class="label">ITER NEWTON</span><span class="value" id="it_new" style="color:#ff0055">0</span></div>
+                    <div class="dash-card"><span class="label">ITER SECANTE</span><span class="value" id="it_sec" style="color:#ffd700">0</span></div>
+                </div>
+
+                <div class="viz-wrapper">
+                    <div class="viz-box" id="plot-roots"></div>
+                    <div class="viz-box">
+                        <canvas id="roots-canvas"></canvas>
+                        <button id="replay-btn" onclick="simRoots()" style="position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,0.8); color:var(--neon-gold); border:1px solid var(--neon-gold); padding:8px 15px; cursor:pointer; font-family: 'Orbitron';">▶ REPLAY</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sub-nav">
+                        <button class="active" onclick="showRootTab('bis')">Bisección</button>
+                        <button onclick="showRootTab('new')">Newton</button>
+                        <button onclick="showRootTab('sec')">Secante</button>
+                    </div>
+                    <div id="rt-bis" class="table-area root-t"><table id="tb-bis"><thead><tr><th>It</th><th>Xl</th><th>Xu</th><th>Xr</th><th>Err %</th></tr></thead><tbody></tbody></table></div>
+                    <div id="rt-new" class="table-area root-t" style="display:none"><table id="tb-new"><thead><tr><th>It</th><th>Xi</th><th>Xi+1</th><th>Err %</th></tr></thead><tbody></tbody></table></div>
+                    <div id="rt-sec" class="table-area root-t" style="display:none"><table id="tb-sec"><thead><tr><th>It</th><th>Xi-1</th><th>Xi</th><th>Xi+1</th><th>Err %</th></tr></thead><tbody></tbody></table></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // === UI UTILS ===
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            setTimeout(()=>window.dispatchEvent(new Event('resize')), 100);
+        }
+        function showRootTab(id) {
+            document.querySelectorAll('.root-t').forEach(el => el.style.display='none');
+            document.getElementById('rt-'+id).style.display='block';
+            document.querySelectorAll('.sub-nav button').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // ==========================================
+        // 1. PROPAGACIÓN DEL ERROR
+        // ==========================================
+        let oscilloId;
+        function calcError() {
+            const V = parseFloat(document.getElementById('v_val').value);
+            const dV = parseFloat(document.getElementById('v_err').value);
+            const I = parseFloat(document.getElementById('i_val').value);
+            const dI = parseFloat(document.getElementById('i_err').value);
+
+            const P = V * I;
+            const contribV = Math.abs(I) * dV;
+            const contribI = Math.abs(V) * dI;
+            const errAbs = contribV + contribI;
+            const errRel = errAbs / P;
+            const errPerc = errRel * 100;
+
+            // Mostrar Resultados
+            document.getElementById('res_p').innerText = P.toFixed(2) + " W";
+            document.getElementById('res_abs').innerText = "±" + errAbs.toFixed(3) + " W";
+            document.getElementById('res_rel').innerText = errRel.toFixed(5);
+            document.getElementById('res_perc').innerText = errPerc.toFixed(3) + " %";
+
+            // Mostrar Proceso
+            const procBox = document.getElementById('error-process');
+            procBox.innerHTML = `
+                <div class="process-step">
+                    <div class="step-title">PASO 1: Cálculo de Potencia</div>
+                    P = V × I = ${V} × ${I} = ${P.toFixed(2)} W
+                </div>
+                <div class="process-step">
+                    <div class="step-title">PASO 2: Contribución del Error de Voltaje</div>
+                    ΔP<sub>V</sub> = |I| × ΔV = ${Math.abs(I)} × ${dV} = ${contribV.toFixed(3)} W
+                </div>
+                <div class="process-step">
+                    <div class="step-title">PASO 3: Contribución del Error de Corriente</div>
+                    ΔP<sub>I</sub> = |V| × ΔI = ${Math.abs(V)} × ${dI} = ${contribI.toFixed(3)} W
+                </div>
+                <div class="process-step">
+                    <div class="step-title">PASO 4: Error Absoluto Total</div>
+                    ΔP = ΔP<sub>V</sub> + ΔP<sub>I</sub> = ${contribV.toFixed(3)} + ${contribI.toFixed(3)} = ${errAbs.toFixed(3)} W
+                </div>
+                <div class="process-step">
+                    <div class="step-title">PASO 5: Error Relativo y Porcentual</div>
+                    Error Relativo = ΔP / P = ${errAbs.toFixed(3)} / ${P.toFixed(2)} = ${errRel.toFixed(5)}<br>
+                    Error % = ${errRel.toFixed(5)} × 100 = ${errPerc.toFixed(3)}%
+                </div>
+            `;
+
+            // Gráfico Barras
+            Plotly.newPlot('plot-error', [{
+                x: ['Contribución V', 'Contribución I'],
+                y: [contribV, contribI],
+                type: 'bar', 
+                marker: {color: ['#00f3ff', '#ff0055']},
+                text: [contribV.toFixed(2) + ' W', contribI.toFixed(2) + ' W'],
+                textposition: 'outside'
+            }], {
+                paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+                font:{color:'#ccc'}, margin:{t:20,l:40,r:10,b:40}, 
+                height:250,
+                yaxis: {title: 'Error (W)'}
+            });
+
+            startOscillo(errPerc);
+        }
+
+        function startOscillo(noise) {
+            const cvs = document.getElementById('oscillo-canvas');
+            const ctx = cvs.getContext('2d');
+            cvs.width = cvs.parentElement.clientWidth; 
+            cvs.height = cvs.parentElement.clientHeight;
+            let t=0;
+            if(oscilloId) clearInterval(oscilloId);
+            oscilloId = setInterval(()=>{
+                ctx.fillStyle='rgba(0,10,0,0.2)'; 
+                ctx.fillRect(0,0,cvs.width,cvs.height);
+                ctx.beginPath(); 
+                ctx.strokeStyle = noise > 5 ? '#ff0055' : '#00f3ff'; 
+                ctx.lineWidth=2;
+                for(let x=0; x<cvs.width; x+=2) {
+                    let y = cvs.height/2 + Math.sin((x+t)*0.05)*(cvs.height/3);
+                    y += (Math.random()-0.5)*(noise*5);
+                    if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+                }
+                ctx.stroke(); t+=2;
+            }, 30);
+        }
+
+        // ==========================================
+        // 2. SOR VS GRADIENTE
+        // ==========================================
+        let thermalAnimId;
+        function calcSOR() {
+            try {
+                const A = document.getElementById('sor_A').value.split('\n').map(r=>r.split(',').map(Number));
+                const b = document.getElementById('sor_b').value.split(',').map(Number);
+                const w = parseFloat(document.getElementById('sor_w').value);
+                const tol = parseFloat(document.getElementById('sor_tol').value);
+                const n = b.length;
+
+                // --- SOR ---
+                let xS = new Array(n).fill(0);
+                let histS = [];
+                let errS = 100, iterS = 0;
+                while(errS > tol && iterS < 100) {
+                    iterS++;
+                    let xOld = [...xS];
+                    for(let i=0; i<n; i++) {
+                        let sum = 0;
+                        for(let j=0; j<n; j++) if(j!==i) sum += A[i][j]*xS[j];
+                        xS[i] = (1-w)*xOld[i] + (w/A[i][i])*(b[i]-sum);
+                    }
+                    errS = Math.sqrt(xS.reduce((s,v,i)=>s+Math.pow(v-xOld[i],2),0));
+                    histS.push({it:iterS, val:[...xS], err:errS});
+                }
+
+                // --- GRADIENTE CONJUGADO ---
+                let xG = new Array(n).fill(0);
+                let histG = [];
+                let r = [...b];
+                let p = [...r];
+                let rsold = r.reduce((s,v)=>s+v*v,0);
+                let iterG = 0;
+                
+                for(let k=0; k<100; k++) {
+                    iterG++;
+                    let Ap = new Array(n).fill(0);
+                    for(let i=0; i<n; i++) for(let j=0; j<n; j++) Ap[i] += A[i][j]*p[j];
+                    let alpha = rsold / p.reduce((s,v,i)=>s+v*Ap[i],0);
+                    
+                    for(let i=0; i<n; i++) { xG[i]+=alpha*p[i]; r[i]-=alpha*Ap[i]; }
+                    let rsnew = r.reduce((s,v)=>s+v*v,0);
+                    histG.push({it:k+1, val:[...xG]});
+                    
+                    if(Math.sqrt(rsnew)<tol) break;
+                    let beta = rsnew/rsold;
+                    for(let i=0; i<n; i++) p[i] = r[i] + beta*p[i];
+                    rsold = rsnew;
+                }
+
+                // --- RESULTADOS UI ---
+                const winBox = document.getElementById('sor-winner');
+                winBox.style.display='block';
+                
+                if(iterS < iterG) {
+                    winBox.innerText = `🏆 GANADOR: SOR (${iterS} iteraciones vs ${iterG})`;
+                    winBox.style.borderColor = "var(--neon-green)"; 
+                    winBox.style.color="var(--neon-green)";
+                } else if (iterG < iterS) {
+                    winBox.innerText = `🏆 GANADOR: GRADIENTE CONJUGADO (${iterG} iteraciones vs ${iterS})`;
+                    winBox.style.borderColor = "var(--neon-cyan)"; 
+                    winBox.style.color="var(--neon-cyan)";
+                } else {
+                    winBox.innerText = "⚡ EMPATE TÉCNICO - AMBOS MÉTODOS IGUALMENTE EFICIENTES";
+                }
+
+                document.getElementById('it_sor').innerText = iterS;
+                const finals = histS[histS.length-1].val;
+                document.getElementById('t1').innerText = finals[0].toFixed(1)+"°";
+                document.getElementById('t2').innerText = finals[1].toFixed(1)+"°";
+                document.getElementById('t3').innerText = finals[2].toFixed(1)+"°";
+
+                // Tablas
+                fillTable('tab-sor', histS);
+                fillTable('tab-gc', histG);
+
+                // Gráfico
+                Plotly.newPlot('plot-sor', [
+                    {y: histS.map(h=>h.val[0]), name:'SOR (Server 1)', type:'scatter', line:{color:'#00ff66', width:3}},
+                    {y: histS.map(h=>h.val[1]), name:'SOR (Server 2)', type:'scatter', line:{color:'#00ff66', width:2, dash:'dot'}},
+                    {y: histS.map(h=>h.val[2]), name:'SOR (Server 3)', type:'scatter', line:{color:'#00ff66', width:1, dash:'dash'}},
+                    {y: histG.map(h=>h.val[0]), name:'Grad (Server 1)', type:'scatter', line:{color:'#00f3ff', width:3}},
+                    {y: histG.map(h=>h.val[1]), name:'Grad (Server 2)', type:'scatter', line:{color:'#00f3ff', width:2, dash:'dot'}},
+                    {y: histG.map(h=>h.val[2]), name:'Grad (Server 3)', type:'scatter', line:{color:'#00f3ff', width:1, dash:'dash'}}
+                ], {
+                    paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+                    font:{color:'#ccc', size:10}, margin:{t:10,l:40,r:10,b:30}, height:220,
+                    legend:{orientation:'h', y:1.15, font:{size:8}},
+                    xaxis:{title:'Iteración'},
+                    yaxis:{title:'Temperatura (°C)'}
+                });
+
+                // Animación Térmica
+                animateThermal(histS, finals);
+
+            } catch(e) { alert("Error en matrices. Verifica formato."); }
+        }
+
+        function fillTable(id, data) {
+            const b = document.querySelector(`#${id} tbody`); 
+            b.innerHTML='';
+            data.forEach((r,i) => {
+                if(i<5 || i>data.length-4) {
+                    b.innerHTML+=`<tr><td>${r.it}</td><td>${r.val[0].toFixed(2)}</td><td>${r.val[1].toFixed(2)}</td><td>${r.val[2].toFixed(2)}</td></tr>`;
+                }
+            });
+        }
+
+        function animateThermal(history, finals) {
+            const cvs = document.getElementById('thermal-canvas');
+            const ctx = cvs.getContext('2d');
+            cvs.width = cvs.parentElement.clientWidth;
+            cvs.height = cvs.parentElement.clientHeight;
+            
+            let frame = 0;
+            const maxFrames = Math.min(history.length, 30);
+            
+            if(thermalAnimId) clearInterval(thermalAnimId);
+            
+            thermalAnimId = setInterval(() => {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, cvs.width, cvs.height);
+                
+                const idx = Math.floor((frame / maxFrames) * history.length);
+                const temps = history[idx] ? history[idx].val : finals;
+                
+                const boxW = cvs.width / 4;
+                const boxH = cvs.height - 60;
+                const startY = 40;
+                
+                temps.forEach((temp, i) => {
+                    const x = boxW * (i + 0.5);
+                    const maxTemp = 150;
+                    const heatLevel = Math.min(temp / maxTemp, 1);
+                    
+                    // Color gradient (blue -> green -> yellow -> red)
+                    let r, g, b;
+                    if(heatLevel < 0.33) {
+                        r = 0; g = Math.floor(255 * (heatLevel / 0.33)); b = 255;
+                    } else if(heatLevel < 0.66) {
+                        r = Math.floor(255 * ((heatLevel - 0.33) / 0.33)); g = 255; b = 0;
+                    } else {
+                        r = 255; g = Math.floor(255 * (1 - (heatLevel - 0.66) / 0.34)); b = 0;
+                    }
+                    
+                    const barHeight = heatLevel * boxH;
+                    
+                    // Draw heat bar
+                    ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                    ctx.fillRect(x - 25, startY + boxH - barHeight, 50, barHeight);
+                    
+                    // Draw server icon
+                    ctx.font = '30px Arial';
+                    ctx.fillText('🖥️', x - 15, startY + boxH + 30);
+                    
+                    // Draw temperature
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 14px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${temp.toFixed(1)}°C`, x, startY - 10);
+                    
+                    // Heat waves
+                    if(heatLevel > 0.5) {
+                        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.3)`;
+                        for(let w = 0; w < 3; w++) {
+                            ctx.beginPath();
+                            const waveY = startY + boxH - barHeight - (w * 10) - (frame % 10);
+                            ctx.arc(x, waveY, 20 + w * 5, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
+                    }
+                });
+                
+                // Iteration counter
+                ctx.fillStyle = '#00ff66';
+                ctx.font = 'bold 12px Orbitron';
+                ctx.textAlign = 'right';
+                ctx.fillText(`Iteración: ${idx + 1}/${history.length}`, cvs.width - 10, 20);
+                
+                frame++;
+                if(frame >= maxFrames) frame = 0;
+            }, 100);
+        }
+
+        // ==========================================
+        // 3. RAÍCES (3 MÉTODOS)
+        // ==========================================
+        const g = 9.81;
+        function f(t,h,v) { return h + v*t - 0.5*g*t*t; }
+        function df(t,v) { return v - g*t; }
+
+        let rootSimData = null;
+
+        function calcRoots() {
+            const h0=parseFloat(document.getElementById('r_h0').value);
+            const v0=parseFloat(document.getElementById('r_v0').value);
+            const xl=parseFloat(document.getElementById('r_xl').value);
+            const xu=parseFloat(document.getElementById('r_xu').value);
+            const tol=parseFloat(document.getElementById('r_tol').value);
+
+            // --- 1. BISECCIÓN ---
+            let a=xl, b=xu, xr=0, xrOld=0;
+            let hBis = [];
+            for(let i=1; i<=50; i++){
+                xr=(a+b)/2;
+                let err = i===1 ? 100 : Math.abs((xr-xrOld)/xr)*100;
+                hBis.push({it:i, xl:a, xu:b, xr:xr, err:err});
+                if(f(a,h0,v0)*f(xr,h0,v0)<0) b=xr; else a=xr;
+                if(err<tol) break;
+                xrOld=xr;
+            }
+
+            // --- 2. NEWTON ---
+            let xn=xu, xnOld=0;
+            let hNew = [];
+            for(let i=1; i<=50; i++){
+                xnOld = xn;
+                xn = xn - f(xn,h0,v0)/df(xn,v0);
+                let err = Math.abs((xn-xnOld)/xn)*100;
+                hNew.push({it:i, xi:xnOld, xi1:xn, err:err});
+                if(err<tol) break;
+            }
+
+            // --- 3. SECANTE ---
+            let x0=xl, x1=xu;
+            let hSec = [];
+            for(let i=1; i<=50; i++){
+                let f0=f(x0,h0,v0), f1=f(x1,h0,v0);
+                let x2 = x1 - (f1*(x0-x1))/(f0-f1);
+                let err = Math.abs((x2-x1)/x2)*100;
+                hSec.push({it:i, x0:x0, x1:x1, xi1:x2, err:err});
+                if(err<tol) break;
+                x0=x1; x1=x2;
+            }
+
+            // --- RESULTADOS UI ---
+            const rootTime = hBis[hBis.length-1].xr;
+            document.getElementById('root_val').innerText = rootTime.toFixed(4)+"s";
+            document.getElementById('it_bis').innerText = hBis.length;
+            document.getElementById('it_new').innerText = hNew.length;
+            document.getElementById('it_sec').innerText = hSec.length;
+
+            // Ganador
+            let best = Math.min(hBis.length, hNew.length, hSec.length);
+            let wTxt = "EMPATE";
+            if(hNew.length === best) wTxt = "NEWTON-RAPHSON";
+            else if(hSec.length === best) wTxt = "SECANTE";
+            else wTxt = "BISECCIÓN";
+            
+            const wBox = document.getElementById('root-winner');
+            wBox.style.display='block';
+            wBox.innerText = `🏆 MÉTODO GANADOR: ${wTxt} (${best} ITERACIONES)`;
+
+            // Gráfico Convergencia
+            Plotly.newPlot('plot-roots', [
+                {y:hBis.map(x=>x.err), name:'Bisección', type:'scatter', line:{color:'#00f3ff', width:2}},
+                {y:hNew.map(x=>x.err), name:'Newton', type:'scatter', line:{color:'#ff0055', width:2}},
+                {y:hSec.map(x=>x.err), name:'Secante', type:'scatter', line:{color:'#ffd700', width:2}}
+            ], {
+                paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+                font:{color:'#ccc'}, yaxis:{type:'log', title:'Error % (Log)'},
+                xaxis:{title:'Iteración'},
+                margin:{t:10,l:50,r:10,b:40}, height:250,
+                legend:{x:0.7, y:0.95}
+            });
+
+            // Tablas
+            fillRootTable('tb-bis', hBis, ['xl','xu','xr']);
+            fillRootTable('tb-new', hNew, ['xi','xi1']);
+            fillRootTable('tb-sec', hSec, ['x0','x1','xi1']);
+
+            // Simulación
+            rootSimData = {h0, v0, tEnd: rootTime, method: wTxt, iters: best};
+            simRoots();
+        }
+
+        function fillRootTable(id, data, keys) {
+            const b = document.querySelector(`#${id} tbody`); 
+            b.innerHTML='';
+            data.forEach(r=>{
+                let tds = keys.map(k=>`<td>${r[k]?.toFixed(4)}</td>`).join('');
+                b.innerHTML+=`<tr><td>${r.it}</td>${tds}<td>${r.err.toFixed(4)}%</td></tr>`;
+            });
+        }
+
+        function simRoots() {
+            if(!rootSimData) return;
+            const cvs = document.getElementById('roots-canvas');
+            const ctx = cvs.getContext('2d');
+            cvs.width = cvs.parentElement.clientWidth; 
+            cvs.height = cvs.parentElement.clientHeight;
+            
+            const {h0, v0, tEnd, method, iters} = rootSimData;
+            const maxY = h0 + (v0*v0)/(2*g);
+            const sy = (cvs.height-60)/maxY;
+            const sx = (cvs.width-60)/(tEnd*1.1);
+            let t=0;
+            
+            // Remove any existing explosion text
+            const oldExplosion = cvs.parentElement.querySelector('.explosion-text');
+            if(oldExplosion) oldExplosion.remove();
+
+            function anim() {
+                ctx.fillStyle='#000'; 
+                ctx.fillRect(0,0,cvs.width, cvs.height);
+                
+                // Torre
+                ctx.fillStyle='#444'; 
+                ctx.fillRect(20, cvs.height-30 - h0*sy, 30, h0*sy);
+                ctx.fillStyle='#666';
+                ctx.fillRect(20, cvs.height-30 - h0*sy, 30, 10);
+                
+                // Suelo
+                ctx.fillStyle='#00f3ff'; 
+                ctx.fillRect(0, cvs.height-30, cvs.width, 3);
+                
+                // Grid
+                ctx.strokeStyle = 'rgba(0,243,255,0.1)';
+                ctx.lineWidth = 1;
+                for(let i = 0; i < cvs.width; i += 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i, cvs.height);
+                    ctx.stroke();
+                }
+
+                let x = 60 + t*sx;
+                let y = cvs.height - 30 - f(t,h0,v0)*sy;
+
+                // Rastro
+                ctx.beginPath(); 
+                ctx.strokeStyle='rgba(255,215,0,0.4)';
+                ctx.lineWidth = 2;
+                for(let i=0; i<=t; i+=0.1) {
+                    const xi = 60 + i*sx;
+                    const yi = cvs.height - 30 - f(i,h0,v0)*sy;
+                    if(i===0) ctx.moveTo(xi,yi);
+                    else ctx.lineTo(xi,yi);
+                }
+                ctx.stroke();
+
+                // Bala con glow
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#ffd700';
+                ctx.beginPath(); 
+                ctx.arc(x,y,6,0,Math.PI*2); 
+                ctx.fillStyle='#ffd700'; 
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // Velocidad indicator
+                ctx.strokeStyle = '#ff0055';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + 20, y - 10);
+                ctx.stroke();
+
+                // Info overlay
+                ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                ctx.fillRect(5, 5, 140, 60);
+                ctx.fillStyle = '#00f3ff';
+                ctx.font = '10px Orbitron';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Tiempo: ${t.toFixed(2)}s`, 10, 20);
+                ctx.fillText(`Altura: ${f(t,h0,v0).toFixed(1)}m`, 10, 35);
+                ctx.fillText(`Vel: ${(v0 - g*t).toFixed(1)}m/s`, 10, 50);
+
+                if(t<tEnd) { 
+                    t+=0.05; 
+                    requestAnimationFrame(anim); 
+                }
+                else {
+                    // Explosión visual
+                    for(let i = 0; i < 20; i++) {
+                        ctx.beginPath();
+                        const angle = (Math.PI * 2 * i) / 20;
+                        const len = 20 + Math.random() * 30;
+                        ctx.moveTo(x, cvs.height - 30);
+                        ctx.lineTo(
+                            x + Math.cos(angle) * len, 
+                            cvs.height - 30 + Math.sin(angle) * len
+                        );
+                        ctx.strokeStyle = i % 2 ? '#ff0055' : '#ffd700';
+                        ctx.lineWidth = 3;
+                        ctx.stroke();
+                    }
+                    
+                    // Crear texto de explosión con resultados
+                    const explosionDiv = document.createElement('div');
+                    explosionDiv.className = 'explosion-text';
+                    explosionDiv.innerHTML = `
+                        💥 IMPACTO 💥<br>
+                        <div style="font-size:1rem; margin-top:10px;">
+                        t = ${tEnd.toFixed(3)}s<br>
+                        ${method}: ${iters} iter<br>
+                        h₀ = ${h0}m | v₀ = ${v0}m/s
+                        </div>
+                    `;
+                    cvs.parentElement.appendChild(explosionDiv);
+                    
+                    // Ocultar botón replay y mostrar de nuevo después de la explosión
+                    const replayBtn = document.getElementById('replay-btn');
+                    replayBtn.style.display = 'none';
+                    setTimeout(() => {
+                        replayBtn.style.display = 'block';
+                    }, 3000);
+                }
+            }
+            anim();
+        }
+
+        // Setup Partículas Mejorado
+        const pCanvas = document.getElementById('particles-js');
+        const pCtx = pCanvas.getContext('2d');
+        pCanvas.width=window.innerWidth; 
+        pCanvas.height=window.innerHeight;
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * pCanvas.width;
+                this.y = Math.random() * pCanvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.life = Math.random();
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life += 0.001;
+                
+                if(this.x < 0 || this.x > pCanvas.width) this.vx *= -1;
+                if(this.y < 0 || this.y > pCanvas.height) this.vy *= -1;
+            }
+            
+            draw() {
+                const opacity = Math.sin(this.life) * 0.5 + 0.5;
+                pCtx.fillStyle = `rgba(0, 243, 255, ${opacity * 0.3})`;
+                pCtx.beginPath();
+                pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                pCtx.fill();
+            }
+        }
+        
+        let particles = Array.from({length:100}, () => new Particle());
+        
+        function pAnim(){
+            pCtx.fillStyle = 'rgba(0,0,0,0.05)';
+            pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
+            
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            // Conectar partículas cercanas
+            pCtx.strokeStyle = 'rgba(0,243,255,0.1)';
+            pCtx.lineWidth = 0.5;
+            for(let i = 0; i < particles.length; i++) {
+                for(let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if(dist < 100) {
+                        pCtx.beginPath();
+                        pCtx.moveTo(particles[i].x, particles[i].y);
+                        pCtx.lineTo(particles[j].x, particles[j].y);
+                        pCtx.stroke();
+                    }
+                }
+            }
+            
+            requestAnimationFrame(pAnim);
+        }
+        pAnim();
+        
+        // Resize handler
+        window.addEventListener('resize', () => {
+            pCanvas.width = window.innerWidth;
+            pCanvas.height = window.innerHeight;
+        });
+
+    </script>
+</body>
+</html>
